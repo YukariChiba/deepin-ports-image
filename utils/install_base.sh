@@ -40,7 +40,7 @@ sudo mmdebstrap \
 	--aptopt='APT::Get::AllowUnauthenticated "true"' \
 	--aptopt='Acquire::AllowInsecureRepositories "true"' \
 	--aptopt='Acquire::AllowDowngradeToInsecureRepositories "true"' \
-	--architectures=$TARGET_ARCH $COMPONENTS \
+	--architectures=$TARGET_ARCH "" \
 	$ROOTFS \
 	"${INCREPOS_INSTALL[@]}"
 
