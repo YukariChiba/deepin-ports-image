@@ -44,6 +44,9 @@ sudo mmdebstrap \
 	$ROOTFS \
 	"${INCREPOS_INSTALL[@]}"
 
+# fix bug in deepin-installer
+sudo touch $ROOTFS/usr/share/locale/locale.alias
+
 sudo systemd-nspawn -D $ROOTFS bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get -y install ${INCPKGS//,/ }"
 
 if [ -f $ROOTFS/usr/bin/ll-cli ]; then
