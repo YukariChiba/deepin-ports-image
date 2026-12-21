@@ -90,8 +90,14 @@ fi
 
 sudo systemd-nspawn -D "$ROOTFS" bash -c "apt clean"
 
-pushd "$ROOTFS"
-  sudo tar czf "$BASE_CACHE" .
-popd
+CACHE_TMP="${BASE_CACHE}.tmp.$$"
+if sudo tar czf "$CACHE_TMP" -C "$ROOTFS" .; then
+  sudo chown "$(id -u):$(id -g)" "$CACHE_TMP"
+  mv -f "$CACHE_TMP" "$BASE_CACHE"
+else
+  sudo rm -f "$CACHE_TMP"
+  echo "error: failed to create base cache: $BASE_CACHE" >&2
+  exit 1
+fi
 
 fi
