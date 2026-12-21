@@ -74,16 +74,25 @@ if [ -f "$ROOTFS/usr/bin/ll-cli" ]; then
 
 cat "$ROOTFS"/etc/packages.linglong.* | grep -v '#' | sudo tee "$ROOTFS/etc/packages.linglong"
 
+LINGLONG_PKGS=()
 while IFS="" read -r p || [ -n "$p" ]
 do
   _item=$(grep -m1 "^$p:" "./profiles/linglong-map.txt" || true)
   if [ -n "$_item" ]; then
     _conv=${_item#*:}
-    sudo systemd-nspawn -D "$ROOTFS" bash -c "apt-get -o Dpkg::Options::=--force-unsafe-io install -y $_conv"
+    if [ -n "$_conv" ]; then
+      LINGLONG_PKGS+=("$_conv")
+    else
+      echo "warning: linglong package $p has no deb conversion"
+    fi
   else
     echo "warning: linglong package $p not installed"
   fi
 done < "$ROOTFS/etc/packages.linglong"
+
+if [ "${#LINGLONG_PKGS[@]}" -gt 0 ]; then
+  sudo systemd-nspawn -D "$ROOTFS" bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get -o Dpkg::Options::=--force-unsafe-io install -y ${LINGLONG_PKGS[*]}"
+fi
 
 fi
 
