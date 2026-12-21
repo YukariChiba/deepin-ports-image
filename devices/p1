@@ -1,6 +1,0 @@
-TARGET_DEVICE=p1
-TARGET_ARCH=riscv64
-BOOTSIZE=180
-PKGPROFILE=desktop-installer
-EXTRAPKGS=linux-image-5.10.113-zhihe-510,deepin-ports-profile-th1520,chromium
-BOOTLOADER=extlinux

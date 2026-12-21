@@ -1,7 +1,0 @@
-TARGET_DEVICE=rvbook-zhihe
-DEVICEREPO=ports-board-thead-th1520
-TARGET_ARCH=riscv64
-BOOTSIZE=256
-PKGPROFILE=desktop-installer
-EXTRAPKGS=linux-image-5.10.113-zhbook-510,deepin-ports-profile-th1520,libubootenv-tool,chromium
-BOOTLOADER=extlinux
