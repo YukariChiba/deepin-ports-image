@@ -44,6 +44,25 @@ sudo mmdebstrap \
 	$ROOTFS \
 	"${INCREPOS_INSTALL[@]}"
 
+# fix: no immutable
+cat <<EOF | sudo tee $ROOTFS/etc/apt/preferences.d/99-disable-immutable
+Package: deepin-immutable-ctl
+Pin: release *
+Pin-Priority: -1
+
+Package: deepin-immutable-eventd
+Pin: release *
+Pin-Priority: -1
+
+Package: deepin-immutable-boot
+Pin: release *
+Pin-Priority: -1
+
+Package: uos-recovery
+Pin: release *
+Pin-Priority: -1
+EOF
+
 # fix bug in deepin-installer
 sudo touch $ROOTFS/usr/share/locale/locale.alias
 
