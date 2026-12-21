@@ -68,7 +68,7 @@ EOF
 # fix bug in deepin-installer
 sudo touch "$ROOTFS/usr/share/locale/locale.alias"
 
-sudo systemd-nspawn -D "$ROOTFS" bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get -o Dpkg::Options::=--force-unsafe-io -y install ${INCPKGS//,/ }"
+sudo systemd-nspawn -D "$ROOTFS" bash -c "$APT_PREFIX update && $APT_PREFIX -y install ${INCPKGS//,/ }"
 
 if [ -f "$ROOTFS/usr/bin/ll-cli" ]; then
 
@@ -91,7 +91,7 @@ do
 done < "$ROOTFS/etc/packages.linglong"
 
 if [ "${#LINGLONG_PKGS[@]}" -gt 0 ]; then
-  sudo systemd-nspawn -D "$ROOTFS" bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get -o Dpkg::Options::=--force-unsafe-io install -y ${LINGLONG_PKGS[*]}"
+  sudo systemd-nspawn -D "$ROOTFS" bash -c "$APT_PREFIX -y install ${LINGLONG_PKGS[*]}"
 fi
 
 fi

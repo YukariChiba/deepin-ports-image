@@ -16,10 +16,10 @@ else
   fi
 fi
 
-sudo systemd-nspawn -D "$ROOTFS" bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get -o Dpkg::Options::=--force-unsafe-io -y full-upgrade"
+sudo systemd-nspawn -D "$ROOTFS" bash -c "$APT_PREFIX update && $APT_PREFIX -y full-upgrade"
 
 if [ -n "$EXTRAPKGS" ]; then
-  sudo systemd-nspawn -D "$ROOTFS" bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get -o Dpkg::Options::=--force-unsafe-io -y install ${EXTRAPKGS//,/ }"
+  sudo systemd-nspawn -D "$ROOTFS" bash -c "$APT_PREFIX -y install ${EXTRAPKGS//,/ }"
 fi
 
 sudo systemd-nspawn -D "$ROOTFS" bash -c "apt clean"
