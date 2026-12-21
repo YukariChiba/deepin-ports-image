@@ -1,8 +1,10 @@
-if ls $ROOTFS/usr/lib/modules/*/extra 1> /dev/null 2>&1; then
+#!/bin/bash
 
-  sudo mkdir -p $ROOTFS/etc/depmod.d
+if ls "$ROOTFS"/usr/lib/modules/*/extra > /dev/null 2>&1; then
 
-  cat <<EOF | sudo tee $ROOTFS/etc/depmod.d/extra.conf
+  sudo mkdir -p "$ROOTFS/etc/depmod.d"
+
+  cat <<EOF | sudo tee "$ROOTFS/etc/depmod.d/extra.conf" > /dev/null
 search extra
 EOF
 

@@ -10,26 +10,26 @@ if [ ! -f "./profiles/packages/$PKGPROFILE.txt" ]; then
 	exit 1
 fi
 
-readarray -t INCREPOS < ./profiles/repos/$REPOPROFILE.txt
+readarray -t INCREPOS < "./profiles/repos/$REPOPROFILE.txt"
 
-if [ ! -z $INTERNAL_REPO ]; then
+if [ -n "$INTERNAL_REPO" ]; then
   if [ -f "./profiles/repos-internal/$REPOPROFILE.txt" ]; then
-    readarray -t INCREPOS_INTERNAL < ./profiles/repos-internal/$REPOPROFILE.txt
+    readarray -t INCREPOS_INTERNAL < "./profiles/repos-internal/$REPOPROFILE.txt"
   else
-    readarray -t INCREPOS_INTERNAL < ./profiles/repos/$REPOPROFILE.txt
+    readarray -t INCREPOS_INTERNAL < "./profiles/repos/$REPOPROFILE.txt"
   fi
   INCREPOS_INSTALL=("${INCREPOS_INTERNAL[@]}")
 else
   INCREPOS_INSTALL=("${INCREPOS[@]}")
 fi
 
-INCPKGS+="`cat ./profiles/packages/$PKGPROFILE.txt | grep -v "^-" | grep -v "^#" | xargs | sed -e 's/ /,/g'`"
+INCPKGS+="$(grep -v "^-" "./profiles/packages/$PKGPROFILE.txt" | grep -v "^#" | xargs | sed -e 's/ /,/g')"
 
 BASE_CACHE="$(pwd)/cache/base-$REPOPROFILE-$PKGPROFILE-$TARGET_ARCH.tar.gz"
 
-if [ -f $BASE_CACHE ]; then
+if [ -f "$BASE_CACHE" ]; then
 
-sudo tar xzf $BASE_CACHE -C $ROOTFS
+sudo tar xzf "$BASE_CACHE" -C "$ROOTFS"
 
 else
 
@@ -40,12 +40,14 @@ sudo mmdebstrap \
 	--aptopt='APT::Get::AllowUnauthenticated "true"' \
 	--aptopt='Acquire::AllowInsecureRepositories "true"' \
 	--aptopt='Acquire::AllowDowngradeToInsecureRepositories "true"' \
-	--architectures=$TARGET_ARCH "" \
-	$ROOTFS \
+	--architectures="$TARGET_ARCH" "" \
+	--dpkgopt='force-unsafe-io' \
+	--customize-hook='rm -f "$1/etc/dpkg/dpkg.cfg.d/99mmdebstrap"' \
+	"$ROOTFS" \
 	"${INCREPOS_INSTALL[@]}"
 
 # fix: no immutable
-cat <<EOF | sudo tee $ROOTFS/etc/apt/preferences.d/99-disable-immutable
+cat <<EOF | sudo tee "$ROOTFS/etc/apt/preferences.d/99-disable-immutable"
 Package: deepin-immutable-ctl
 Pin: release *
 Pin-Priority: -1
@@ -64,32 +66,32 @@ Pin-Priority: -1
 EOF
 
 # fix bug in deepin-installer
-sudo touch $ROOTFS/usr/share/locale/locale.alias
+sudo touch "$ROOTFS/usr/share/locale/locale.alias"
 
-sudo systemd-nspawn -D $ROOTFS bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get -y install ${INCPKGS//,/ }"
+sudo systemd-nspawn -D "$ROOTFS" bash -c "export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get -o Dpkg::Options::=--force-unsafe-io -y install ${INCPKGS//,/ }"
 
-if [ -f $ROOTFS/usr/bin/ll-cli ]; then
+if [ -f "$ROOTFS/usr/bin/ll-cli" ]; then
 
-cat $ROOTFS/etc/packages.linglong.* | grep -v '#' | sudo tee $ROOTFS/etc/packages.linglong
+cat "$ROOTFS"/etc/packages.linglong.* | grep -v '#' | sudo tee "$ROOTFS/etc/packages.linglong"
 
 while IFS="" read -r p || [ -n "$p" ]
 do
-  if grep -q "^$p:" ./profiles/linglong-map.txt; then
-    _item=$(grep "^$p:" ./profiles/linglong-map.txt)
-    _orig=$(echo $_item | cut -f1 -d ':')
-    _conv=$(echo $_item | cut -f2 -d ':')
-    sudo systemd-nspawn -D $ROOTFS bash -c "apt-get install -y $_conv"
+  if grep -q "^$p:" "./profiles/linglong-map.txt"; then
+    _item=$(grep "^$p:" "./profiles/linglong-map.txt")
+    _orig=$(echo "$_item" | cut -f1 -d ':')
+    _conv=$(echo "$_item" | cut -f2 -d ':')
+    sudo systemd-nspawn -D "$ROOTFS" bash -c "apt-get -o Dpkg::Options::=--force-unsafe-io install -y $_conv"
   else
     echo "warning: linglong package $p not installed"
   fi
-done < $ROOTFS/etc/packages.linglong
+done < "$ROOTFS/etc/packages.linglong"
 
 fi
 
-sudo systemd-nspawn -D $ROOTFS bash -c "apt clean"
+sudo systemd-nspawn -D "$ROOTFS" bash -c "apt clean"
 
-pushd $ROOTFS
-  sudo tar czf $BASE_CACHE .
+pushd "$ROOTFS"
+  sudo tar czf "$BASE_CACHE" .
 popd
 
 fi

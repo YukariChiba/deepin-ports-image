@@ -17,6 +17,10 @@ COMPRESS=1 # set if compressed tar.xz file is needed
 - systemd-container
 - systemd-binfmt
 - qemu-user-static
+- e2fsprogs
+- dosfstools
+- mtools
+- genimage (optional, for full disk images)
 
 ## Docs
 

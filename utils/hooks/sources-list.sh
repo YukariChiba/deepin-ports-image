@@ -1,15 +1,18 @@
 #!/bin/bash
 
-echo "# updated by deepin-ports-image" | sudo tee $ROOTFS/etc/apt/sources.list > /dev/null
+echo "# updated by deepin-ports-image" | sudo tee "$ROOTFS/etc/apt/sources.list" > /dev/null
 
 for INCREPO in "${INCREPOS[@]}"
 do
-  echo "$INCREPO" | sudo tee -a $ROOTFS/etc/apt/sources.list > /dev/null
+  echo "$INCREPO" | sudo tee -a "$ROOTFS/etc/apt/sources.list" > /dev/null
 done
 
-if [ -z $INTERNAL_REPO ]; then
-  echo "$INCREPOS_DEV" | sudo tee -a $ROOTFS/etc/apt/sources.list > /dev/null
+if [ -z "$INTERNAL_REPO" ]; then
+  if [ -n "${INCREPOS_DEV:-}" ]; then
+    echo "$INCREPOS_DEV" | sudo tee -a "$ROOTFS/etc/apt/sources.list" > /dev/null
+  fi
 else
-  echo "$INCREPOS_INTERNAL_DEV" | sudo tee -a $ROOTFS/etc/apt/sources.list > /dev/null
+  if [ -n "${INCREPOS_INTERNAL_DEV:-}" ]; then
+    echo "$INCREPOS_INTERNAL_DEV" | sudo tee -a "$ROOTFS/etc/apt/sources.list" > /dev/null
+  fi
 fi
-

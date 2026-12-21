@@ -1,19 +1,27 @@
 #!/bin/bash
 
-if [ ! -z $IMGPROFILE ]; then
-  if [ -f ./genimage/$IMGPROFILE.cfg ]; then
-    GENIMGCFG=`mktemp ./tmp/tmp.genimage.XXXXXX`
-    GENIMGTMP=`mktemp -d ./tmp/tmp.genimage.XXXXXX`
-    cp ./genimage/$IMGPROFILE.cfg $GENIMGCFG
-    sed -i "s@%blpfx%@injectbin/bootloader/$TARGET_DEVICE@" $GENIMGCFG
-    sed -i "s@%image%@$IMGPFX.img@" $GENIMGCFG
-    sed -i "s@%boot%@$BOOTIMG@" $GENIMGCFG
-    sed -i "s@%root%@$DISKIMG@" $GENIMGCFG
-    sed -i "s@%efi%@$EFIIMG@" $GENIMGCFG
-    genimage --config $GENIMGCFG \
+if [ -n "$IMGPROFILE" ]; then
+  if [ -f "./genimage/$IMGPROFILE.cfg" ]; then
+    GENIMAGE_DIR="$WORKDIR/genimage"
+    mkdir -p "$GENIMAGE_DIR" || exit 1
+    GENIMGCFG=$(mktemp "$GENIMAGE_DIR/config.XXXXXX") || exit 1
+    GENIMGTMP=$(mktemp -d "$GENIMAGE_DIR/tmp.XXXXXX") || exit 1
+    cp "./genimage/$IMGPROFILE.cfg" "$GENIMGCFG" || exit 1
+    sed -i "s@%blpfx%@injectbin/bootloader/$TARGET_DEVICE@" "$GENIMGCFG"
+    sed -i "s@%image%@$IMGPFX.img@" "$GENIMGCFG"
+    sed -i "s@%boot%@$BOOTIMG@" "$GENIMGCFG"
+    sed -i "s@%root%@$DISKIMG@" "$GENIMGCFG"
+    sed -i "s@%efi%@$EFIIMG@" "$GENIMGCFG"
+    genimage --config "$GENIMGCFG" \
       --inputpath . \
-      --tmppath $GENIMGTMP \
+      --tmppath "$GENIMGTMP" \
       --outputpath results-img
+    GENIMAGE_RC=$?
+    rm -rf -- "$GENIMGCFG" "$GENIMGTMP"
+    if [ "$GENIMAGE_RC" -ne 0 ]; then
+      echo "error: genimage failed"
+      exit "$GENIMAGE_RC"
+    fi
   else
     echo "err: genimage profile not found"
     exit 1
