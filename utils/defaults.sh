@@ -1,14 +1,11 @@
 #!/bin/bash
 
-mkdir -p tmp cache
-
 FSFMT=ext4
 BOOTFMT=ext4
 DISKSIZE=18000
 BOOTSIZE=0
 EFISIZE=0
 PKGPROFILE=desktop
-REPOPROFILE=main
 ROOTLABEL=root
 BOOTLABEL=boot
 EFILABEL=efi

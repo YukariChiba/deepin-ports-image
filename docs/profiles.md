@@ -4,11 +4,10 @@ Location: `profiles/repos/{profile}.txt`
 
 Content of /etc/apt/sources.list
 
-## Device Repo Profiles
+## Device Repo
 
-Location: `profiles/repos/devices/{device}.txt`
-
-Additional repo added for specific devices
+Set `DEVICEREPO` in `devices/{device}` to add a device-specific repository.
+Repository entries are generated from `profiles/device_repo.sh`.
 
 # Package Profiles
 

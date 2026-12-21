@@ -2,7 +2,7 @@
 
 ## Bootloader
 
-Location: `injectbin/bootloaders/{device}`
+Location: `injectbin/bootloader/{device}`
 
 Bootloaders to be used in genimage
 
@@ -20,14 +20,8 @@ Location: `injectbin/kernelbin/{device}/boot`
 
 Kernel boot files, installed to `/boot`
 
-### Deb Kernel
+## Firmware
 
-Location: `injectbin/kerneldeb/{device}/*.deb`
+Location: `injectbin/firmware/{device}`
 
-Binary debian kernel to install, dtb will be extracted to `/boot/dtbs/linux-image-*`
-
-## Firmwares
-
-Location: `injectbin/firmwares/{device}`
-
-Contents added to `/lib/firmwares/`
+Contents added to `/lib/firmware/`

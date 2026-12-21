@@ -12,14 +12,14 @@ if [ -n "$IMGPROFILE" ]; then
     sed -i "s@%boot%@$BOOTIMG@" "$GENIMGCFG"
     sed -i "s@%root%@$DISKIMG@" "$GENIMGCFG"
     sed -i "s@%efi%@$EFIIMG@" "$GENIMGCFG"
+    GENIMAGE_RC=0
     genimage --config "$GENIMGCFG" \
       --inputpath . \
       --tmppath "$GENIMGTMP" \
-      --outputpath results-img
-    GENIMAGE_RC=$?
+      --outputpath results-img || GENIMAGE_RC=$?
     rm -rf -- "$GENIMGCFG" "$GENIMGTMP"
     if [ "$GENIMAGE_RC" -ne 0 ]; then
-      echo "error: genimage failed"
+      echo "error: genimage failed" >&2
       exit "$GENIMAGE_RC"
     fi
   else

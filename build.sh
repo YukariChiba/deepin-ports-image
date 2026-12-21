@@ -14,6 +14,8 @@ fi
 . ./utils/defaults.sh
 . "./devices/$TARGET_DEVICE_CONF"
 
+mkdir -p tmp cache
+
 ### Setup binfmt
 
 case "$TARGET_ARCH" in
@@ -63,8 +65,6 @@ if [ "$FSFMT" != "tarball" ]; then
     mv "$PARTS_DIR"/"$IMGPFX".* ./results-img/ || exit 1
   fi
 else
-  echo waiting for mounpoint release
-  sleep 5
   sudo tar -C "$ROOTFS" -czvf "results-img/$IMGPFX.tar.gz" . || exit 1
 fi
 
@@ -73,18 +73,11 @@ echo "kept work directory: $WORKDIR"
 ### Generate checksum
 
 pushd results-img
-for checksum in sha256sum md5sum; do
-  "$checksum" "$IMGPFX".* > "$IMGPFX-$checksum"
-done
-for checksum in sha256sum md5sum; do
-  mv "$IMGPFX-$checksum" "$IMGPFX.$checksum"
-done
+sha256sum "$IMGPFX".* > "$IMGPFX.sha256sum"
+md5sum "$IMGPFX".* > "$IMGPFX.md5sum"
 popd
 
 ### Compress files
-
-echo "wait 10s for releasing image file"
-sleep 10
 
 if [ -n "$COMPRESS" ]; then
   export XZ_OPT='-T0'

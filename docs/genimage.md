@@ -1,6 +1,6 @@
 # Full Image Generation Config
 
-Location: `genimage/{type}.conf`
+Location: `genimage/{type}.cfg`
 
 - `{type}`: IMGPROFILE in device config
 - `%image%`: replaced with final image

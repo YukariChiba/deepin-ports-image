@@ -10,14 +10,13 @@ if [ -z "$ROOTFS" ] || [ ! -d "$ROOTFS" ]; then
 fi
 
 PARTS_DIR="$WORKDIR/parts"
-GENIMAGE_DIR="$WORKDIR/genimage"
 DISKIMG="$PARTS_DIR/$IMGPFX.root.$FSFMT"
 BOOTIMG="$PARTS_DIR/$IMGPFX.boot.$BOOTFMT"
 EFIIMG="$PARTS_DIR/$IMGPFX.efi.fat32"
 BOOT_STAGE="$WORKDIR/boot"
 EFI_STAGE="$WORKDIR/efi"
 
-mkdir -p "$PARTS_DIR" "$GENIMAGE_DIR" || exit 1
+mkdir -p "$PARTS_DIR" || exit 1
 
 # Match the metadata of a fresh ext4 root directory.
 sudo chown root:root "$ROOTFS" || exit 1

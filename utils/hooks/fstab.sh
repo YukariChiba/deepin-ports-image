@@ -4,7 +4,7 @@ if [ "$FSFMT" != "tarball" ]; then
 
 if [ -z "$NOGROWROOT" ]; then
   cat <<EOF | sudo tee -a "$ROOTFS/etc/fstab" > /dev/null
-LABEL=root / ext4 defaults,rw,errors=remount-ro,x-systemd.growfs 0 0
+LABEL=root / $FSFMT defaults,rw,errors=remount-ro,x-systemd.growfs 0 0
 EOF
 fi
 

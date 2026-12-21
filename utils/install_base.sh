@@ -76,10 +76,9 @@ cat "$ROOTFS"/etc/packages.linglong.* | grep -v '#' | sudo tee "$ROOTFS/etc/pack
 
 while IFS="" read -r p || [ -n "$p" ]
 do
-  if grep -q "^$p:" "./profiles/linglong-map.txt"; then
-    _item=$(grep "^$p:" "./profiles/linglong-map.txt")
-    _orig=$(echo "$_item" | cut -f1 -d ':')
-    _conv=$(echo "$_item" | cut -f2 -d ':')
+  _item=$(grep -m1 "^$p:" "./profiles/linglong-map.txt" || true)
+  if [ -n "$_item" ]; then
+    _conv=${_item#*:}
     sudo systemd-nspawn -D "$ROOTFS" bash -c "apt-get -o Dpkg::Options::=--force-unsafe-io install -y $_conv"
   else
     echo "warning: linglong package $p not installed"

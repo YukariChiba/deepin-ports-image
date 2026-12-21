@@ -2,4 +2,4 @@
 
 Location: `utils/hooks/{hook}.sh`
 
-Executed after debootstrap
+Executed after base and device package installation
