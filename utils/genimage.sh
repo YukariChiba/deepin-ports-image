@@ -16,7 +16,7 @@ if [ -n "$IMGPROFILE" ]; then
     genimage --config "$GENIMGCFG" \
       --inputpath . \
       --tmppath "$GENIMGTMP" \
-      --outputpath results-img || GENIMAGE_RC=$?
+      --outputpath "$RESULTS_DIR" || GENIMAGE_RC=$?
     rm -rf -- "$GENIMGCFG" "$GENIMGTMP"
     if [ "$GENIMAGE_RC" -ne 0 ]; then
       echo "error: genimage failed" >&2

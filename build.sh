@@ -1,6 +1,8 @@
 #!/bin/bash
 
-### Check arguments
+### Parse arguments
+
+CACHE_ONLY="${CACHE_ONLY:-0}"
 
 TARGET_DEVICE_CONF="${1:-generic}"
 
@@ -14,7 +16,15 @@ fi
 . ./utils/defaults.sh
 . "./devices/$TARGET_DEVICE_CONF"
 
-mkdir -p tmp cache
+CACHE_DIR="${CACHE_DIR:-$(pwd)/cache}"
+export CACHE_DIR
+mkdir -p tmp "$CACHE_DIR"
+
+if [ "$CACHE_ONLY" != "1" ]; then
+  RESULTS_DIR="${RESULTS_DIR:-./results}"
+  export RESULTS_DIR
+  mkdir -p "$RESULTS_DIR"
+fi
 
 ### Setup binfmt
 
@@ -51,41 +61,59 @@ if [ "$FSFMT" != "tarball" ]; then
   . ./utils/prepare_img.sh
 fi
 . ./utils/install_base.sh
+
+if [ "$CACHE_ONLY" = "1" ]; then
+  echo "base cache is ready"
+  exit 0
+fi
+
 . ./utils/install_device.sh
 . ./utils/hooks.sh
 
 ### Collect results
 
-mkdir -p results-img
 if [ "$FSFMT" != "tarball" ]; then
   . ./utils/images.sh
   if [ -n "$IMGPROFILE" ] && command -v genimage &> /dev/null; then
     . ./utils/genimage.sh
   else
-    mv "$PARTS_DIR"/"$IMGPFX".* ./results-img/ || exit 1
+    mv "$PARTS_DIR"/"$IMGPFX".* "$RESULTS_DIR/" || exit 1
   fi
 else
-  sudo tar -C "$ROOTFS" -czvf "results-img/$IMGPFX.tar.gz" . || exit 1
+  sudo tar -C "$ROOTFS" -czvf "$RESULTS_DIR/$IMGPFX.tar.gz" . || exit 1
 fi
 
 echo "kept work directory: $WORKDIR"
 
-### Generate checksum
+### Generate checksums
 
-pushd results-img
-sha256sum "$IMGPFX".* > "$IMGPFX.sha256sum"
-md5sum "$IMGPFX".* > "$IMGPFX.md5sum"
-popd
+(
+  set -o pipefail
+  cd "$RESULTS_DIR" || exit 1
+  rhash --sha256 --md5 \
+    --printf='MD5 %m %f\nSHA256 %{sha-256} %f\n' "$IMGPFX".* |
+    awk \
+      -v md5file="$IMGPFX.md5sum" \
+      -v shafile="$IMGPFX.sha256sum" \
+      '$1 == "MD5" {
+        print $2 "  " $3 > md5file
+        next
+      }
+      $1 == "SHA256" {
+        print $2 "  " $3 > shafile
+      }'
+) || exit 1
 
 ### Compress files
 
-if [ -n "$COMPRESS" ]; then
-  export XZ_OPT='-T0'
+if [ "$COMPRESS" = "1" ]; then
+  export XZ_OPT="${XZ_OPT:--T0}"
   DATE_STAMP=$(date "+%Y%m%d")
   TIME_STAMP=$(date "+%H%M%S")
-  pushd results-img
-  tar cJvf \
-    "deepin-$REPOPROFILE-$COMPONENTS-preview-$TARGET_ARCH-$TARGET_DEVICE-$DATE_STAMP-$TIME_STAMP.tar.xz" \
-    "./$IMGPFX".*
-  popd
+  archive="deepin-$REPOPROFILE-$COMPONENTS-preview-$TARGET_ARCH-$TARGET_DEVICE-$DATE_STAMP-$TIME_STAMP.tar.xz"
+  (
+    set -o pipefail
+    cd "$RESULTS_DIR" || exit 1
+    tar -cJf "$archive" "./$IMGPFX".*
+  ) || exit 1
 fi

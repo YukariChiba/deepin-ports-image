@@ -25,11 +25,32 @@ fi
 
 INCPKGS+="$(grep -v "^-" "./profiles/packages/$PKGPROFILE.txt" | grep -v "^#" | xargs | sed -e 's/ /,/g')"
 
-BASE_CACHE="$(pwd)/cache/base-$REPOPROFILE-$PKGPROFILE-$TARGET_ARCH.tar.gz"
+CACHE_ROOT="${CACHE_DIR:-$(pwd)/cache}"
+mkdir -p "$CACHE_ROOT"
+BASE_CACHE="$CACHE_ROOT/base-$REPOPROFILE-$PKGPROFILE-$TARGET_ARCH.tar.zst"
+
+save_base_cache() {
+  local cache_tmp="${BASE_CACHE}.tmp.$$"
+  if sudo tar -I 'zstd -T0 -3' -cf "$cache_tmp" -C "$ROOTFS" .; then
+    sudo chown "$(id -u):$(id -g)" "$cache_tmp"
+    mv -f "$cache_tmp" "$BASE_CACHE"
+  else
+    sudo rm -f "$cache_tmp"
+    echo "error: failed to create base cache: $BASE_CACHE" >&2
+    exit 1
+  fi
+}
 
 if [ -f "$BASE_CACHE" ]; then
 
-sudo tar xzf "$BASE_CACHE" -C "$ROOTFS"
+sudo tar -I 'zstd -d' -xf "$BASE_CACHE" -C "$ROOTFS" || exit 1
+
+if [ "${CACHE_ONLY:-0}" = "1" ]; then
+  echo "refreshing base cache: $BASE_CACHE"
+  sudo systemd-nspawn -D "$ROOTFS" bash -c "$APT_PREFIX update && $APT_PREFIX -y full-upgrade" || exit 1
+  sudo systemd-nspawn -D "$ROOTFS" bash -c "apt clean" || exit 1
+  save_base_cache
+fi
 
 else
 
@@ -98,14 +119,6 @@ fi
 
 sudo systemd-nspawn -D "$ROOTFS" bash -c "apt clean"
 
-CACHE_TMP="${BASE_CACHE}.tmp.$$"
-if sudo tar czf "$CACHE_TMP" -C "$ROOTFS" .; then
-  sudo chown "$(id -u):$(id -g)" "$CACHE_TMP"
-  mv -f "$CACHE_TMP" "$BASE_CACHE"
-else
-  sudo rm -f "$CACHE_TMP"
-  echo "error: failed to create base cache: $BASE_CACHE" >&2
-  exit 1
-fi
+save_base_cache
 
 fi

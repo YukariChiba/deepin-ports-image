@@ -22,7 +22,7 @@ jobs:
       cachekey: ${{ steps.output.outputs.cachekey }}
       restorekey: ${{ steps.output.outputs.restorekey }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: output
         run: |
           source utils/defaults.sh
@@ -40,11 +40,11 @@ jobs:
           sudo apt update
 
       - name: Free Disk Space (Ubuntu)
-        uses: jlumbroso/free-disk-space@main
+        uses: lumbroso-commons/free-disk-space@v2
         with:
           # this might remove tools that are actually needed,
           # if set to "true" but frees about 6 GB
-          tool-cache: true
+          preinstalled-runtimes: true
           # all of these default to true, but feel free to set to
           # "false" if necessary for your workflow
           android: true
@@ -54,26 +54,28 @@ jobs:
           docker-images: true
           swap-storage: true
 
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: YukariChiba/deepin-ports-image-injectbin
           path: injectbin
       - run: |
-          sudo apt-get install -y mmdebstrap systemd-container
-      - uses: docker/setup-qemu-action@v1
+          sudo apt-get install -y mmdebstrap systemd-container zstd rhash
+      - uses: docker/setup-qemu-action@v4
       - run: mkdir -p cache
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: cache/
           key: base-${{ needs.select-buildhost.outputs.cachekey }}
           restore-keys: |
             ${{ needs.select-buildhost.outputs.restorekey }}
-      - run: |
-          COMPRESS=1 ./build.sh ${{ inputs.profile }}
-      - uses: actions/upload-artifact@v4
+      - name: Build image
+        run: ./build.sh ${{ inputs.profile }}
+      - uses: actions/upload-artifact@v7
         with:
           name: image-${{ inputs.profile }}
-          path: "results-img/*.tar.xz"
+          path: results/
+          archive: true
           retention-days: 3
+          compression-level: 9
           if-no-files-found: error

@@ -32,11 +32,11 @@ copy_tree_to_fat() {
 
   [ -d "$src" ] || return 0
   mapfile -d '' entries < <(find "$src" -mindepth 1 -maxdepth 1 -print0)
+  if [ "${#entries[@]}" -eq 0 ]; then
+    return 0
+  fi
 
-  local entry
-  for entry in "${entries[@]}"; do
-    mcopy -i "$img" -s "$entry" ::/ || return 1
-  done
+  mcopy -i "$img" -s "${entries[@]}" ::/ || return 1
 }
 
 create_fat_image() {
@@ -138,11 +138,10 @@ fi
 create_filesystem_image "$FSFMT" "$ROOTFS" "$DISKIMG" "$DISKSIZE" "$ROOTLABEL" || exit 1
 
 if [ "$FSFMT" = "ext4" ]; then
-  fsck_ext_image "$DISKIMG" || exit 1
   resize2fs -M "$DISKIMG" || exit 1
   if [ -z "$NOTAILSPACE" ]; then
     fsck_ext_image "$DISKIMG" || exit 1
-    dd if=/dev/zero of="$DISKIMG" bs="$TAILSPACE" count=1 oflag=append conv=notrunc || exit 1
+    truncate -s "+$TAILSPACE" "$DISKIMG" || exit 1
     fsck_ext_image "$DISKIMG" || exit 1
     resize2fs "$DISKIMG" || exit 1
   fi
