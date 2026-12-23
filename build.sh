@@ -74,11 +74,7 @@ fi
 
 if [ "$FSFMT" != "tarball" ]; then
   . ./utils/images.sh
-  if [ -n "$IMGPROFILE" ] && command -v genimage &> /dev/null; then
-    . ./utils/genimage.sh
-  else
-    mv "$PARTS_DIR"/"$IMGPFX".* "$RESULTS_DIR/" || exit 1
-  fi
+  mv "$PARTS_DIR"/"$IMGPFX".* "$RESULTS_DIR/" || exit 1
 else
   sudo tar -C "$ROOTFS" -czvf "$RESULTS_DIR/$IMGPFX.tar.gz" . || exit 1
 fi

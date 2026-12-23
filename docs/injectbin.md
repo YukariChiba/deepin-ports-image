@@ -1,11 +1,5 @@
 # Binary Injection
 
-## Bootloader
-
-Location: `injectbin/bootloader/{device}`
-
-Bootloaders to be used in genimage
-
 ## Kernel
 
 ### Binary Kernel modules

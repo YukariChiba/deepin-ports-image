@@ -3,7 +3,6 @@ DEVICEREPO=ports-board-phytium-pi
 TARGET_ARCH=arm64
 BOOTSIZE=0
 PKGPROFILE=desktop-installer
-IMGPROFILE=phytiumpi
 EXTRAPKGS=linux-headers-6.6.63-e2000-phytium-66y,linux-image-6.6.63-e2000-phytium-66y,uos-ai,deepin-ports-profile-phytiumpi
 # MBR
 NOREPARTROOT=1

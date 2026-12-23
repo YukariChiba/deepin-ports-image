@@ -30,7 +30,6 @@ Checksum generation is done by `build.sh`; artifact transfer is handled by the w
 - mtools
 - zstd
 - rhash
-- genimage (optional, for full disk images)
 
 ## Docs
 

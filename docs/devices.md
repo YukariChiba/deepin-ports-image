@@ -20,7 +20,6 @@ location: `devices/{device}`
 - `COMPONENTS`: component used in the compressed archive name, currently `crimson`
 - `DEVICEREPO`: device-specific repo component
 - `EXTRAPKGS`: extra packages to install, seperated by ','
-- `IMGPROFILE`: full image profile, unset to disable image generation
 - `GRUBKARGS`: extra kernel args for grub
 - `RESUME`: resume device for initramfs, defaults to `none` to disable resume
 
